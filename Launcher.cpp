@@ -56,7 +56,7 @@ int main(int argc, char *argv[])
 		return 1;
 	}
 
-    command_line.insert(command_line.begin(),script_path.value());
+    command_line.insert(command_line.begin(),script_path.value().string());
 
 	std::string lib_name(first_script_line.value().begin() + 2,
 			     first_script_line.value().end());
@@ -65,7 +65,6 @@ int main(int argc, char *argv[])
 	if (!lib_name.ends_with(".dll"))
 		lib_name.append(".dll");
 
-	std::cout << lib_name << std::endl;
 
 
 
@@ -86,16 +85,25 @@ int main(int argc, char *argv[])
     for (auto const& s : command_line)
 	    buffer_size += s.size() + 1;
 
+    std::cout << "buffer_size: " << buffer_size << std::endl;
+
     std::vector<char> storage(buffer_size);
     std::vector<char*> lua_argv(command_line.size() + 1);
 
+    std::cout << "command_line.size(): " << command_line.size()<< std::endl;
     char* p = storage.data();
-    for (size_t i = 0; i < lua_argv.size(); i++) {
+    for (size_t i = 0; i < command_line.size(); i++) {
+	    std::cout << "LOOP i: " << i << std::endl;
 	    lua_argv[i] = p;
+	    std::cout << "p: " << p << "lua_argv[i]:" << lua_argv[i] << std::endl;
         std::memcpy(p,command_line[i].data(),command_line[i].size());
+    std::cout << "DEBUG 2" << std::endl;
         p += command_line[i].size();
+
+    std::cout << "DEBUG 3" << std::endl;
         *p++ = '\0';
     }
+
 
     lua_argv.back() = nullptr;
 

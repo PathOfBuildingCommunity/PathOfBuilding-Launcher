@@ -1,6 +1,5 @@
 
 #include "LoadLib.hpp"
-#include <dlfcn.h>
 #include <expected>
 #include <memory>
 #include <utility>
@@ -12,14 +11,13 @@ SimpleGraphics::~SimpleGraphics()
         dlclose(lib_handle);
         lib_handle = nullptr;
     }
-#else
+#elseda
     if (lib_handle) {
         FreeLibrary(lib_handle);
         lib_handle = nullptr;
     }
 
 #endif // __linux__
-
     func_handle = nullptr;
 }
 
@@ -60,6 +58,21 @@ SimpleGraphics::create(std::string &path)
     return std::unexpected(Status::FUNC_NOT_LOAD);
 
 #else
-    static_assert(false)
+	
+    lib_handle_t h = LoadLibrary(path.c_str());
+
+    if (!h) return std::unexpected(Status::LIB_NOT_LOAD);
+
+    FARPROC f = GetProcAddress(h, "RunLuaFileAsWin");
+    if (f)
+	    return SimpleGraphics(h, reinterpret_cast<func_handle_t>(f));
+
+    f = GetProcAddress(h, "RunLuaFileAsWin");
+    if (f)
+	    return SimpleGraphics(h, reinterpret_cast<func_handle_t>(f));
+
+    FreeLibrary(h);
+    return std::unexpected(Status::FUNC_NOT_LOAD);
     #endif // __linux__
 }
+
